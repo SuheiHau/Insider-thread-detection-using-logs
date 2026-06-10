@@ -1,0 +1,44 @@
+# ── Python ────────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# ── Virtual environments ───────────────────────────────────────────────────────
+.venv/
+venv/
+env/
+ENV/
+
+# ── Environment / secrets ──────────────────────────────────────────────────────
+.env
+.env.*
+*.env
+
+# ── Raw CERT r4.2 data (CMU copyright - download separately) ──────────────────
+data/r4.2/*.csv
+data/r4.2/LDAP/
+data/r4.2/answers/
+data/r4.2/psychometric.csv
+
+# ── Processed / interim data artifacts ────────────────────────────────────────
+data/processed/
+data/interim/
+
+# ── Trained model binaries ────────────────────────────────────────────────────
+models/*.joblib
+models/*.pkl
+
+# ── Docs folder ───────────────────────────────────────────────────────────────
+docs/
+
+# ── IDE / OS noise ────────────────────────────────────────────────────────────
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db

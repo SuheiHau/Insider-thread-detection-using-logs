@@ -1,0 +1,40 @@
+{
+  "roc_auc": 0.8555860442755427,
+  "pr_auc": 0.011022433877891723,
+  "positives": 986,
+  "total": 330452,
+  "best_recall": {
+    "threshold": 10.0,
+    "precision": 0.009361212353731057,
+    "recall": 0.9898580121703854,
+    "f1": 0.01854702316477586,
+    "tp": 976.0,
+    "fp": 103284.0,
+    "fn": 10.0,
+    "tn": 226182.0,
+    "alert_rate": 0.31550724462251706
+  },
+  "best_f1": {
+    "threshold": 60.0,
+    "precision": 0.012617674602001085,
+    "recall": 0.25963488843813387,
+    "f1": 0.024065804935370153,
+    "tp": 256.0,
+    "fp": 20033.0,
+    "fn": 730.0,
+    "tn": 309433.0,
+    "alert_rate": 0.06139772190817426
+  },
+  "user_eval_at_best_f1": {
+    "threshold": 60.0,
+    "user_precision": 0.16326530612244897,
+    "user_recall": 1.0,
+    "user_f1": 0.2807017543859649,
+    "users_total": 1000,
+    "users_malicious": 72,
+    "users_flagged": 441,
+    "users_caught_tp": 72,
+    "users_missed_fn": 0,
+    "users_false_alarm_fp": 369
+  }
+}

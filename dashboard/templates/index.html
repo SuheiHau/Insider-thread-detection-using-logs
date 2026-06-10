@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Insider Threat Detection — Security Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="dot"></span>
+      <span class="brand-name">INSIDER<span class="accent">GUARD</span></span>
+      <span class="brand-sub">Security Monitor</span>
+    </div>
+    <div class="meta" id="meta-window">…</div>
+  </header>
+
+  <main class="grid">
+
+    <div class="intro-banner" style="grid-column: 1 / -1;">
+      This system analyzes employee computer activity to detect potential insider threats. Each employee receives a daily
+      <strong>risk score from 0 (normal) to 100 (critical)</strong>. Scores above 60 are flagged for security review.
+    </div>
+
+    <section class="cards" id="kpi-row">
+      <div class="card kpi">
+        <div class="kpi-label">Employees Monitored</div>
+        <div class="kpi-value" id="kpi-users">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Days of Activity Logged</div>
+        <div class="kpi-value" id="kpi-userdays">—</div>
+      </div>
+      <div class="card kpi alert">
+        <div class="kpi-label">Employees Flagged At-Risk</div>
+        <div class="kpi-value" id="kpi-alerts">—</div>
+      </div>
+      <div class="card kpi critical">
+        <div class="kpi-label">Urgent Risk Days</div>
+        <div class="kpi-value" id="kpi-critical">—</div>
+      </div>
+      <div class="card kpi">
+        <div class="kpi-label">Highest Risk Score</div>
+        <div class="kpi-value" id="kpi-topuser">—</div>
+        <div class="kpi-sub">out of 100</div>
+      </div>
+    </section>
+
+    <section class="card siem-card" id="siem-alerts-card">
+      <h2>Recent Security Alerts Sent <span class="muted" id="siem-alerts-meta"></span></h2>
+      <p class="section-desc">Alerts that were dispatched to the security team. Run <code>python alert.py</code> to generate.</p>
+      <ol class="siem-feed" id="siem-alerts-feed">
+        <li class="empty">No alerts dispatched yet. Run <code>python alert.py</code> to seed the log.</li>
+      </ol>
+    </section>
+
+    <section class="card siem-card" id="siem-critical-card">
+      <h2>Highest Risk Employees <span class="muted">(all time)</span></h2>
+      <p class="section-desc">Click any row to see that employee's full activity history</p>
+      <ol class="siem-feed" id="siem-critical-feed"></ol>
+    </section>
+
+    <section class="card table-card user-table">
+      <h2>Employee Risk Rankings <span class="muted" id="users-count"></span></h2>
+      <p class="section-desc">Click an employee name to view their full activity history. Click "Analyze" for an AI-generated security assessment.</p>
+      <div class="table-wrap">
+        <table id="users-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Employee</th>
+              <th>Avg Risk</th>
+              <th>Peak Risk</th>
+              <th>Days</th>
+              <th>Urgent Days</th>
+              <th>High-Risk Days</th>
+              <th>Risk Level</th>
+              <th>AI Analysis</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="card detail-card" id="detail-card" hidden>
+      <div class="detail-head">
+        <h2 id="detail-title">Employee Detail</h2>
+        <button id="explain-btn" class="btn-explain" type="button">
+          Get AI Assessment
+        </button>
+      </div>
+      <div id="detail-summary" class="summary-row"></div>
+      <canvas id="detail-chart"></canvas>
+      <div class="muted small" id="detail-hint"></div>
+
+      <div id="explain-pane" class="explain-pane" hidden>
+        <div class="explain-header">
+          <strong>Security Assessment</strong>
+          <span class="mode-pill" id="explain-mode"></span>
+        </div>
+        <p class="explain-summary" id="explain-summary"></p>
+        <ul class="explain-reasons" id="explain-reasons"></ul>
+        <div class="explain-rec">
+          <span class="muted">Recommended action:</span>
+          <span id="explain-rec"></span>
+        </div>
+      </div>
+
+      <div id="shap-pane" class="shap-pane">
+        <div class="shap-header">
+          <strong>Why This Employee Was Flagged</strong>
+          <span class="muted small" id="shap-day"></span>
+        </div>
+        <canvas id="shap-chart"></canvas>
+        <div class="muted small">
+          <strong style="color:var(--crit)">Red bars</strong> show behaviors that raised suspicion.
+          <strong style="color:var(--ok)">Green bars</strong> show normal behaviors.
+          Longer bars had more impact on the risk score.
+        </div>
+      </div>
+
+      <div id="sequence-pane" class="sequence-pane" hidden>
+        <div class="sequence-header">
+          <strong>Suspicious Behavior Patterns Detected</strong>
+          <span class="muted small" id="sequence-count"></span>
+        </div>
+        <ul class="sequence-list" id="sequence-list"></ul>
+        <div class="muted small">
+          These are specific combinations of actions that commonly indicate insider threats.
+          Each pattern detected increases the employee's overall risk score.
+        </div>
+      </div>
+    </section>
+
+    <section class="card siem-card live-card" id="siem-live-card">
+      <div class="live-header">
+        <div>
+          <h2>Live Activity Monitor</h2>
+          <p class="section-desc">Replay historical data day-by-day to see how the system would have responded in real time</p>
+        </div>
+        <div class="live-controls">
+          <label class="live-field">
+            <span class="muted small">Start date</span>
+            <input type="date" id="live-from" value="2010-10-15" />
+          </label>
+          <label class="live-field">
+            <span class="muted small">End date</span>
+            <input type="date" id="live-to" value="2010-12-15" />
+          </label>
+          <label class="live-field">
+            <span class="muted small">Speed (sec/day)</span>
+            <input type="number" id="live-delay" step="0.1" min="0" max="5" value="0.3" />
+          </label>
+          <label class="live-field checkbox">
+            <input type="checkbox" id="live-skip-quiet" checked />
+            <span class="muted small">Hide quiet days</span>
+          </label>
+          <button class="btn-explain" id="live-start">Start</button>
+          <button class="btn-explain ghost" id="live-stop" disabled>Stop</button>
+        </div>
+      </div>
+      <pre class="live-tape" id="live-tape"></pre>
+      <div class="muted small" id="live-status">Idle. Press Start to begin the replay.</div>
+    </section>
+
+    <section class="card chart-card">
+      <h2>Daily Risk Events</h2>
+      <p class="section-desc">Number of employees flagged as high or critical risk, per day</p>
+      <canvas id="timeline-chart"></canvas>
+    </section>
+
+    <section class="card chart-card">
+      <h2>Risk Level Breakdown</h2>
+      <p class="section-desc">How all monitored days are categorized by risk level</p>
+      <canvas id="threat-chart"></canvas>
+    </section>
+
+  </main>
+
+  <script src="{{ url_for('static', filename='dashboard.js') }}"></script>
+</body>
+</html>
