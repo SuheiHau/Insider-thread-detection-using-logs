@@ -1,4 +1,4 @@
-# LogSentinel — Insider Threat Detection Using System Logs
+# LogSentinel — Insider Threat Detection Throught Behavorial Analytics 
 
 An unsupervised machine learning system that detects insider threats by analysing multi-source employee activity logs. Built on the CERT Insider Threat Dataset r4.2.
 
